@@ -1,0 +1,34 @@
+[
+    {
+      "name": "Vintage Leather Jacket",
+      "price": 149.99,
+      "description": "A classic leather jacket with a timeless look.",
+      "category": "Apparel",
+      "stockQuantity": 15,
+      "imageId": "product-1"
+    },
+    {
+      "name": "Silk Scarf",
+      "price": 39.99,
+      "description": "A beautiful silk scarf with a vibrant pattern.",
+      "category": "Accessories",
+      "stockQuantity": 50,
+      "imageId": "product-2"
+    },
+    {
+        "name": "Classic Timepiece",
+        "price": 249.99,
+        "description": "An elegant watch that never goes out of style.",
+        "category": "Accessories",
+        "stockQuantity": 25,
+        "imageId": "product-7"
+    },
+    {
+        "name": "Running Sneakers",
+        "price": 89.99,
+        "description": "Comfortable and stylish sneakers for your daily run.",
+        "category": "Footwear",
+        "stockQuantity": 75,
+        "imageId": "product-9"
+    }
+]

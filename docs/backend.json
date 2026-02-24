@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the Retail Reactor application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Indicates if the user is an administrator."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product in the retail catalog.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the product."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the product."
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "The amount of the item currently in stock."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl",
+        "price",
+        "category",
+        "stockQuantity"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "Shipping address for the order."
+        },
+        "orderItems": {
+          "type": "array",
+          "description": "References to OrderItems. (Relationship: Order 1:N OrderItem)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "The status of the order."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "shippingAddress"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents an item within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the product in the order item."
+        },
+        "pricePerUnit": {
+          "type": "number",
+          "description": "Price of one unit of the product at the time of order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "pricePerUnit"
+      ]
+    },
+    "Cart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Cart",
+      "type": "object",
+      "description": "Represents the shopping cart for a user, containing the items.",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "An array of cart items.",
+          "items": {
+            "$ref": "#/backend/entities/CartItem"
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of the last cart update.",
+          "format": "date-time"
+        }
+      }
+    },
+    "CartItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CartItem",
+      "type": "object",
+      "description": "Represents an item in the shopping cart. This is embedded in the Cart document.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The Product ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the product."
+        },
+        "image": {
+          "type": "object",
+          "description": "Placeholder image object for the product."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the product in the cart item."
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "The available stock for the product."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "quantity"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Represents products available in the retail catalog.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "Unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/carts/{userId}",
+        "definition": {
+          "entityName": "Cart",
+          "schema": {
+            "$ref": "#/backend/entities/Cart"
+          },
+          "description": "Stores the shopping cart for a user. The document ID is the user's UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user, matches the document ID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for each user. This structure allows users to only access their own orders. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores order items for each order. This structure allows users to only access their own order items. Includes denormalized 'orderId' and 'userId' from parent order for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "Unique identifier for the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates admin privileges. Existence of a document grants admin role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to address the requirements of a retail application, emphasizing security, scalability, and ease of maintenance. It leverages denormalization and structural segregation to ensure authorization independence and facilitate simple, robust security rules. The structure avoids hierarchical authorization dependencies, ensuring that security rules can be evaluated efficiently without `get()` calls, which are detrimental to scalability and atomicity.\n\n**Authorization Independence & QAPs:**\n*   **Products:** Products are stored in a single collection (`/products`). Access is public read, but create/update/delete are restricted to admins (role check via `/roles_admin/{uid}`). This supports the QAP of allowing public listing of products securely and efficiently.\n*   **Users:** User data is stored in `/users/{userId}` which allows for easy path-based ownership. This supports listing and updating users by admins (role check via `/roles_admin/{uid}`).\n*   **Orders:** Orders are stored in a subcollection `/users/{userId}/orders/{orderId}` to ensure that users can only access their orders and admins can access all orders.\n*   **Carts:** Carts are stored in a top-level `/carts/{userId}` collection. This simplifies the data model and security rules, allowing a user to directly access their cart document using their own UID, enforcing strict ownership.\n*   **Admin Roles:** The `/roles_admin/{uid}` collection is used to store admin roles. The existence of a document in this collection grants admin privileges. This provides a simple and secure way to manage admin roles without relying on custom claims.\n\n**Denormalization:**\n\n*   To achieve authorization independence, the `isAdmin` status of a user is NOT denormalized. Instead, a dedicated collection `/roles_admin/{uid}` indicates admin status through document existence.\n\n**Structural Segregation:**\n\n*   Publicly accessible product data is stored in a single collection (`/products`), while private user data (orders, carts) is stored in their respective collections. This segregation simplifies security rules and ensures that data with different access requirements is not mixed.\n\nThe structure promotes clarity by using consistent naming conventions and explicit state modeling (e.g., the `paymentStatus` field in `Order`). It avoids dynamic keys and enforces a predictable schema."
+  }
+}

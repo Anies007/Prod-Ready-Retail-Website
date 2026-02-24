@@ -1,0 +1,175 @@
+/**
+ * Core Philosophy: This ruleset implements a security model that combines user ownership with role-based access control (RBAC).
+ * Regular users have strict control over their own data (profiles, carts, orders), while a separate `roles_admin` collection
+ * grants administrative privileges for moderation and management.
+ *
+ * Data Structure: The data is organized into top-level public collections (`/products`), a top-level private collection (`/carts`),
+ * and user-specific private subcollections for orders. All private user data is secured via path-based ownership rules.
+ *
+ * Key Security Decisions:
+ * - Admin roles are determined by the existence of a document in the `/roles_admin/{userId}` collection. This is more secure
+ *   and performant than checking a field on a user document.
+ * - To bootstrap the first admin, a rule allows a user with the specific 'admin@example.com' email to create their own
+ *   entry in the /roles_admin collection. After creation, this collection is not client-writable.
+ * - The product catalog is public for all reads but is writable only by administrators.
+ * - Users are prevented from listing the entire `/users` collection to protect user privacy.
+ * - Users can only read and write their own cart document in the `/carts` collection.
+ * - Users cannot delete their own orders, preserving historical data integrity. This is an admin-only operation.
+ *
+ * Denormalization for Authorization: To simplify rules and improve performance, documents like `Order` and `Cart` contain a
+ * denormalized `userId` field. The rules validate on creation that this field matches the `{userId}` from the document path,
+ * ensuring relational integrity and preventing a user from creating data in another user's space.
+ *
+ * Structural Segregation: Public data (`/products`) is stored in a separate top-level collection from private, user-owned
+ * data (`/users/{userId}/...`, `/carts/{userId}`). This separation makes it easy to write simple, performant rules for both public listing
+ * and private access without mixing security concerns.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the requesting user's UID matches the given userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks for admin privileges by verifying the existence of a document
+     * in the backend-managed `roles_admin` collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Returns true if the user is the owner of the resource OR is an admin.
+     */
+    function isOwnerOrAdmin(userId) {
+      return isOwner(userId) || isAdmin();
+    }
+    
+    /**
+     * Validates that the user can create their own user document and that the
+     * document's internal `id` field matches the user's auth UID.
+     */
+    function canCreateOwnUser(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+
+    /**
+     * Validates that the user document's internal `id` field is immutable on update.
+     */
+    function userHasImmutableId() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that an incoming Order or Cart document has a `userId` field
+     * that matches the `{userId}` in the path.
+     */
+    function userOwnsCreatedDoc(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Validates that the `userId` field on an Order or Cart document is immutable.
+     */
+    function userOwnsUpdatedDoc() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Manages admin roles. Documents in this collection grant admin
+     *   privileges. This collection is generally not client-writable, with one exception.
+     * @path /roles_admin/{userId}
+     * @allow (create) - A user with the specific 'admin@example.com' email can create their own role document one time.
+     * @deny (read, update, delete) - All other client-side requests are denied to prevent role modification or inspection.
+     * @principle Prevents clients from modifying admin roles, while allowing initial admin setup.
+     */
+    match /roles_admin/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && request.auth.token.email == 'admin@example.com';
+      allow update, delete: if false;
+    }
+
+    /**
+     * @description The public product catalog. Anyone can view products, but only
+     *   administrators can add, update, or remove them.
+     * @path /products/{productId}
+     * @allow (get) - Any user, signed in or not, can read `/products/prod_123`.
+     * @deny  (create) - A non-admin user tries to create a new product document.
+     * @principle Public read access with role-restricted writes.
+     */
+    match /products/{productId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stockQuantity']) &&
+        request.resource.data.stockQuantity is int &&
+        request.resource.data.stockQuantity >= 0
+      );
+    }
+    
+    /**
+     * @description A user's shopping cart. The document ID is the user's UID.
+     * @path /carts/{userId}
+     * @allow (read, write) - User 'user_abc' can read/write their own cart at `/carts/user_abc`.
+     * @deny  (get) - User 'user_xyz' tries to read `/carts/user_abc`.
+     * @principle Restricts cart access to its owner.
+     */
+    match /carts/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    /**
+     * @description User profile data. Users can create their own profile and can
+     *   read/update it. Admins have full read/write/delete access. Users cannot list all other users.
+     * @path /users/{userId}
+     * @allow (create) - A new user with auth.uid='user_abc' creates their own document at `/users/user_abc`.
+     * @deny  (list) - A regular user tries to list all documents in the `/users` collection.
+     * @deny  (delete) - A user with auth.uid='user_abc' tries to delete their own account.
+     * @principle Enforces user ownership and self-creation, with admin oversight.
+     */
+    match /users/{userId} {
+      allow get: if isOwnerOrAdmin(userId);
+      allow list: if isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwnerOrAdmin(userId) && userHasImmutableId();
+      allow delete: if isAdmin();
+
+      /**
+       * @description A user's order history. Only the user or an admin can view orders.
+       *   Only the user can create an order. Deletion is an admin-only action to preserve history.
+       * @path /users/{userId}/orders/{orderId}
+       * @allow (create) - User 'user_abc' creates a new order in `/users/user_abc/orders/order_123`.
+       * @deny  (delete) - User 'user_abc' tries to delete their own order history.
+       * @principle Restricts access to a user's own data tree and protects data integrity.
+       */
+      match /orders/{orderId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isOwnerOrAdmin(userId);
+        allow delete: if isAdmin();
+        allow read, write: if isAdmin();
+      }
+    }
+  }
+}

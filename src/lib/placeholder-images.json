@@ -1,0 +1,64 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A stylish fashion collage",
+      "imageUrl": "https://images.unsplash.com/photo-1723173536061-900832321477?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmYXNoaW9uJTIwY29sbGFnZXxlbnwwfHx8fDE3NjgxMTkxNDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion collage"
+    },
+    {
+      "id": "product-1",
+      "description": "Fashionable Apparel in a chic style",
+      "imageUrl": "https://images.unsplash.com/photo-1605450081927-6b40c11c661f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmYXNoaW9uJTIwYXBwYXJlbHxlbnwwfHx8fDE3NjgxOTgxMjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion apparel"
+    },
+    {
+      "id": "product-2",
+      "description": "Modern Apparel with a minimalist design",
+      "imageUrl": "https://images.unsplash.com/photo-1739862780369-58bc3d3cae86?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBhcHBhcmVsfGVufDB8fHx8MTc2ODIxNjM5NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern apparel"
+    },
+    {
+      "id": "product-3",
+      "description": "Elegant Apparel for formal occasions",
+      "imageUrl": "https://images.unsplash.com/photo-1581357421952-cbe61a77b7a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxlbGVnYW50JTIwYXBwYXJlbHxlbnwwfHx8fDE3NjgyMTYzOTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "elegant apparel"
+    },
+    {
+      "id": "product-4",
+      "description": "Casual Apparel perfect for daily wear",
+      "imageUrl": "https://images.unsplash.com/photo-1704899507578-c7c33d6baf85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjYXN1YWwlMjBhcHBhcmVsfGVufDB8fHx8MTc2ODIxNjM5NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "casual apparel"
+    },
+    {
+      "id": "product-5",
+      "description": "Stylish Handbag made from premium leather",
+      "imageUrl": "https://images.unsplash.com/photo-1689844495793-ddcdd00e9482?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsZWF0aGVyJTIwaGFuZGJhZ3xlbnwwfHx8fDE3NjgxNDQ4OTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leather handbag"
+    },
+    {
+      "id": "product-6",
+      "description": "Chic Handbag with golden accents",
+      "imageUrl": "https://images.unsplash.com/photo-1758879219613-1e161ce3b369?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaGljJTIwaGFuZGJhZ3xlbnwwfHx8fDE3NjgyMTYzOTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chic handbag"
+    },
+    {
+      "id": "product-7",
+      "description": "Luxury Watch with a timeless design",
+      "imageUrl": "https://images.unsplash.com/photo-1600003014608-c2ccc1570a65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsdXh1cnklMjB3YXRjaHxlbnwwfHx8fDE3NjgxNDc2Nzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury watch"
+    },
+    {
+      "id": "product-8",
+      "description": "Minimalist Watch for the modern professional",
+      "imageUrl": "https://images.unsplash.com/photo-1635462684825-3621c1df5403?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtaW5pbWFsaXN0JTIwd2F0Y2h8ZW58MHx8fHwxNzY4MTk3Mjc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist watch"
+    },
+    {
+      "id": "product-9",
+      "description": "Sporty Sneakers for active lifestyles",
+      "imageUrl": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzbmlja2Vyc3xlbnwwfHx8fDE3NjkzMzQ2ODR8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "sporty sneakers"
+    }
+  ]
+}
